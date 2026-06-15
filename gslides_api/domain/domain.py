@@ -35,7 +35,7 @@ from gslides_api.agnostic.units import OutputUnit, from_emu
 class Dimension(GSlidesBaseModel):
     """Represents a size dimension with magnitude and unit."""
 
-    magnitude: float
+    magnitude: float = 0
     unit: Unit
 
 
