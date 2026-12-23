@@ -22,6 +22,8 @@ pip install gslides-api[mcp]
 poetry add gslides-api -E mcp
 ```
 
+The extra installs the MCP Python SDK 2.x (`mcp>=2.3,<3`). The core `gslides-api` package does not depend on `mcp`, so a plain `pip install gslides-api` cannot run `gslides-mcp`.
+
 ## Credential Setup
 
 See [CREDENTIALS.md](CREDENTIALS.md) for detailed instructions on setting up Google API credentials.
