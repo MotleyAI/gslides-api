@@ -1,6 +1,7 @@
 """Tests for response.py classes, particularly ImageThumbnail."""
 
 import os
+import sys
 import tempfile
 from unittest.mock import MagicMock, patch
 
@@ -242,11 +243,15 @@ class TestImageThumbnail:
             contentUrl="https://example.com/image.png", width=800, height=600
         )
 
-        # Mock the IPython Image import inside the method
-        with patch("IPython.display.Image") as mock_image:
-            mock_image_instance = MagicMock()
-            mock_image.return_value = mock_image_instance
-
+        # Stub IPython in sys.modules so the test doesn't need it installed
+        mock_image = MagicMock()
+        mock_image_instance = MagicMock()
+        mock_image.return_value = mock_image_instance
+        fake_display = MagicMock(Image=mock_image)
+        fake_ipython = MagicMock(display=fake_display)
+        with patch.dict(
+            sys.modules, {"IPython": fake_ipython, "IPython.display": fake_display}
+        ):
             result = thumbnail.to_ipython_image()
 
             # Verify requests.get was called (through payload property)

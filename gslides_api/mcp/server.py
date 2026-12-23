@@ -4,7 +4,6 @@ This module provides an MCP server that exposes Google Slides operations as tool
 """
 
 import argparse
-import base64
 import json
 import logging
 import os
@@ -15,7 +14,15 @@ import traceback
 import uuid
 from typing import Any, Dict, Optional
 
-from mcp.server import FastMCP
+MISSING_MCP_EXTRA_MESSAGE = (
+    "The gslides-api MCP server needs the MCP SDK, which is an optional extra. "
+    "Install it with: pip install 'gslides-api[mcp]'"
+)
+
+try:
+    from mcp.server.mcpserver import MCPServer
+except ImportError as e:
+    raise ImportError(MISSING_MCP_EXTRA_MESSAGE) from e
 
 from gslides_api.client import GoogleAPIClient
 from gslides_api.domain.domain import (
@@ -108,7 +115,7 @@ def initialize_server(credential_path: str, default_format: OutputFormat = Outpu
 
 
 # Create the MCP server
-mcp = FastMCP("gslides-api")
+mcp = MCPServer("gslides-api")
 
 
 def _get_effective_format(how: Optional[str]) -> OutputFormat:
@@ -138,7 +145,7 @@ def _format_response(data: Any, error: Optional[ErrorResponse] = None) -> str:
 @mcp.tool()
 def get_presentation(
     presentation_id_or_url: str,
-    how: str = None,
+    how: Optional[str] = None,
 ) -> str:
     """Get a full presentation by URL or deck ID.
 
@@ -182,7 +189,7 @@ def get_presentation(
 def get_slide(
     presentation_id_or_url: str,
     slide_name: str,
-    how: str = None,
+    how: Optional[str] = None,
 ) -> str:
     """Get a single slide by name (first line of speaker notes).
 
@@ -232,7 +239,7 @@ def get_element(
     presentation_id_or_url: str,
     slide_name: str,
     element_name: str,
-    how: str = None,
+    how: Optional[str] = None,
 ) -> str:
     """Get a single element by slide name and element name (alt-title).
 
@@ -629,7 +636,7 @@ def replace_element_image(
 def copy_slide(
     presentation_id_or_url: str,
     slide_name: str,
-    insertion_index: int = None,
+    insertion_index: Optional[int] = None,
 ) -> str:
     """Duplicate a slide within the presentation.
 
